@@ -43,5 +43,6 @@ THE SOFTWARE.
 #include "op_resize.hpp"
 #include "op_rotate.hpp"
 #include "op_thresholding.hpp"
+#include "op_topk.hpp"
 #include "op_warp_affine.hpp"
 #include "op_warp_perspective.hpp"

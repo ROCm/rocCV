@@ -28,5 +28,6 @@ See below for a list of Computer Vision operators rocCV supports.
 |Resize|Resizes input images using an interpolation mode for upscaling/downscaling.|U8, F32|NHWC, HWC|Both|
 |Rotate|Rotates (and optionally shifts) an input tensor by given angle in degrees counter-clockwise.|U8, S8, U16, S16, U32, S32, F32, F64|NHWC, HWC|Both|
 |Threshold|Clamps values in an image to a global threshold value.|U8, U16, S16, F32, F64|NHWC, HWC|Both|
+|TopK|Finds the K largest values along an axis of a tensor and their indices, with an optional score threshold.|F32|NW, NC, NWC, HWC, CHW, NHWC, NCHW|Both|
 |WarpAffine|Performs an affine warp on an input tensor.|U8, S8, U16, S16, U32, S32, F32, F64|NHWC, HWC|Both|
 |WarpPerspective|Performs a perspective warp on an input image.|U8, S8, U16, S16, U32, S32, F32, F64|NHWC, HWC|Both|

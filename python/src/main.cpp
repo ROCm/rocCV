@@ -47,6 +47,7 @@ THE SOFTWARE.
 #include "operators/py_op_resize.hpp"
 #include "operators/py_op_rotate.hpp"
 #include "operators/py_op_thresholding.hpp"
+#include "operators/py_op_topk.hpp"
 #include "operators/py_op_warp_affine.hpp"
 #include "operators/py_op_warp_perspective.hpp"
 #include "py_enums.hpp"
@@ -78,6 +79,7 @@ PYBIND11_MODULE(rocpycv, m) {
     PyOpWarpPerspective::Export(m);
     PyOpBilateralFilter::Export(m);
     PyOpThreshold::Export(m);
+    PyOpTopK::Export(m);
     PyOpRemap::Export(m);
     PyOpCvtColor::Export(m);
     PyOpAdvCvtColor::Export(m);
