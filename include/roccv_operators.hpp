@@ -21,6 +21,7 @@ THE SOFTWARE.
 */
 
 #include "op_adv_cvt_color.hpp"
+#include "op_argmax.hpp"
 #include "op_average_blur.hpp"
 #include "op_bilateral_filter.hpp"
 #include "op_bnd_box.hpp"
