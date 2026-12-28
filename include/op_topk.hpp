@@ -53,7 +53,8 @@ class TopK final : public IOperator {
      * Equal values are ordered by their index, lowest first. This also decides which of them are selected if there is
      * not enough space for all.
      *
-     * On the GPU, the worst case is scores in ascending order, with about size^2 / 2 comparisons per row.
+     * On the GPU, the smaller of K and the axis size should not exceed 4096. Larger selections need up to size^2
+     * comparisons per row.
      *
      * Limitations:
      *

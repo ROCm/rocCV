@@ -175,6 +175,38 @@ void TestSpecialValues(float scoreThreshold, const std::vector<int>& expectedInd
 }
 
 /**
+ * @brief Repeats a pattern along a row and checks the selection, including the sign of zeros.
+ *
+ * @param[in] pattern The values to repeat.
+ * @param[in] size The size of the row.
+ * @param[in] k The number of values to select.
+ * @param[in] device The device to run the operator on.
+ */
+void TestRepeatedValues(const std::vector<float>& pattern, int64_t size, int64_t k, eDeviceType device) {
+    std::vector<float> inputData(size);
+    for (int64_t i = 0; i < size; i++) inputData[i] = pattern[i % pattern.size()];
+
+    Tensor input(TensorShape(TensorLayout(TENSOR_LAYOUT_NW), {1, size}), DataType(DATA_TYPE_F32), device);
+    Tensor indices(TensorShape(TensorLayout(TENSOR_LAYOUT_NW), {1, k}), DataType(DATA_TYPE_S32), device);
+    Tensor values(TensorShape(TensorLayout(TENSOR_LAYOUT_NW), {1, k}), DataType(DATA_TYPE_F32), device);
+    CopyVectorIntoTensor(input, inputData);
+
+    TopK op;
+    op(nullptr, input, indices, values, 1, true, -Inf, device);
+    HIP_VALIDATE_NO_ERRORS(hipStreamSynchronize(nullptr));
+
+    std::vector<int> actualIndices(k), goldenIndices;
+    std::vector<float> actualValues(k), goldenValues;
+    CopyTensorIntoVector(actualIndices, indices);
+    CopyTensorIntoVector(actualValues, values);
+    GoldenTopK(inputData, {1, size}, 1, k, -Inf, goldenIndices, goldenValues);
+
+    EXPECT_VECTOR_EQ(actualIndices, goldenIndices);
+    EXPECT_VECTOR_EQ(actualValues, goldenValues);
+    for (int64_t i = 0; i < k; i++) EXPECT_EQ(std::signbit(actualValues[i]), std::signbit(goldenValues[i]));
+}
+
+/**
  * @brief Checks that unsupported parameters are rejected.
  */
 void TestInvalidParameters(eDeviceType device) {
@@ -274,6 +306,25 @@ int main(int argc, char** argv) {
         // A value equal to the threshold is selected
         TEST_CASE(TestSpecialValues(3.0f, {1, 2, 3, -1, -1, -1, 2, -1, -1, -1, -1, -1},
                                     {3.0f, 3.0f, 3.0f, -Inf, -Inf, -Inf, Inf, -Inf, -Inf, -Inf, -Inf, -Inf}, device));
+
+        // Both sides of the limits between the two GPU kernels
+        for (bool ties : {true, false}) {
+            TEST_CASE(TestCorrectness(TENSOR_LAYOUT_NW, {2, 9000}, 1, 4096, true, -Inf, ties, device));
+            TEST_CASE(TestCorrectness(TENSOR_LAYOUT_NW, {2, 9000}, 1, 4097, true, -Inf, ties, device));
+            TEST_CASE(TestCorrectness(TENSOR_LAYOUT_NW, {2, 4096}, 1, 5000, true, 0.0f, ties, device));
+            TEST_CASE(TestCorrectness(TENSOR_LAYOUT_NW, {2, 4097}, 1, 5000, true, 0.0f, ties, device));
+            TEST_CASE(TestCorrectness(TENSOR_LAYOUT_NW, {3, 256}, 1, 20, true, -Inf, ties, device));
+            TEST_CASE(TestCorrectness(TENSOR_LAYOUT_NW, {3, 257}, 1, 20, true, -Inf, ties, device));
+            TEST_CASE(TestCorrectness(TENSOR_LAYOUT_NCHW, {2, 700, 3, 5}, 1, 33, true, -Inf, ties, device));
+        }
+
+        // The k-th value has thousands of ties
+        TEST_CASE(TestRepeatedValues({0.5f}, 33600, 300, device));
+        TEST_CASE(TestRepeatedValues({0.5f, 0.25f, 0.5f, 1.0f, -1.0f}, 5000, 1500, device));
+        TEST_CASE(TestRepeatedValues({-0.0f, 0.0f, NaN, -1.0f}, 5000, 1, device));
+        TEST_CASE(TestRepeatedValues({-0.0f, 0.0f, NaN, -1.0f}, 5000, 1000, device));
+        TEST_CASE(TestRepeatedValues({-Inf, 1e-42f, Inf, -0.0f, NaN, -1e-42f, 0.0f}, 700, 650, device));
+        TEST_CASE(TestRepeatedValues({NaN}, 700, 10, device));
 
         TEST_CASE(TestInvalidParameters(device));
     }

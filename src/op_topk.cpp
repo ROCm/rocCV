@@ -78,15 +78,27 @@ void TopK::operator()(hipStream_t stream, const Tensor& input, const Tensor& ind
 
     switch (device) {
         case eDeviceType::GPU: {
-            // The kernel finds the sorted position of each value anyway, so there is nothing to skip if !sorted.
+            // Both kernels always sort, which also keeps the result deterministic if !sorted.
             const int64_t k = indicesWrapper.shape[3];
             const int64_t size = inputWrapper.shape[3];
+            const int64_t rows = inputWrapper.shape[1] * inputWrapper.shape[2];
+
+            // A row of up to 256 elements fits into a single block of the other kernel, which needs no setup.
+            if (size > 256 && std::min(k, size) <= Kernels::Device::topkSelectMaxK &&
+                rows <= std::numeric_limits<uint32_t>::max() / Kernels::Device::topkSelectBlockSize) {
+                dim3 block(Kernels::Device::topkSelectBlockSize);
+                dim3 grid(rows, 1, inputWrapper.shape[0]);
+                Kernels::Device::topk_select<<<grid, block, 0, stream>>>(inputWrapper, indicesWrapper, valuesWrapper,
+                                                                         scoreThreshold);
+                HIP_VALIDATE_NO_ERRORS(hipGetLastError());
+                break;
+            }
+
             dim3 clearBlock(std::min<int64_t>(k, 256));
             dim3 block(std::min<int64_t>(size, 256));
 
             // The y and z grid dimensions are limited to 65536 on some GPUs, so d1 and d2 share x. HIP does not report
             // it if the number of threads in x exceeds 32 bits.
-            const int64_t rows = inputWrapper.shape[1] * inputWrapper.shape[2];
             if (rows > std::numeric_limits<uint32_t>::max() / std::max(clearBlock.x, block.x)) {
                 throw Exception("Input tensor has too many rows for a single launch.", eStatusType::INVALID_OPERATION);
             }
