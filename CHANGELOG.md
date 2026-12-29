@@ -10,6 +10,8 @@ The full documentation for rocCV is available at [https://rocm.docs.amd.com/proj
 - Added `Gaussian` operator.
 - Added `AverageBlur` operator.
 - Added `Laplacian` operator.
+- Added `ArgMax` operator.
+- Added `TopK` operator.
 - Dockerfile support for running rocCV in a container environment.
 - Support for `gfx1250-strict` and `gfx1251`
 

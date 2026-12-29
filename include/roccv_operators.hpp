@@ -21,6 +21,7 @@ THE SOFTWARE.
 */
 
 #include "op_adv_cvt_color.hpp"
+#include "op_argmax.hpp"
 #include "op_average_blur.hpp"
 #include "op_bilateral_filter.hpp"
 #include "op_bnd_box.hpp"
@@ -42,5 +43,6 @@ THE SOFTWARE.
 #include "op_resize.hpp"
 #include "op_rotate.hpp"
 #include "op_thresholding.hpp"
+#include "op_topk.hpp"
 #include "op_warp_affine.hpp"
 #include "op_warp_perspective.hpp"

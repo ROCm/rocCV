@@ -13,6 +13,7 @@ The rocCV is a collection of the following computer vision operators that are su
     :header: "Operator", "Description", "Datatypes", "Layouts"
     
     "AdvCvtColor","Converts color spaces with explicit BT601/BT709/BT2020 coefficients, including NV12/NV21 paths.","U8","NHWC, HWC"
+    "ArgMax","Finds the largest value along an axis of a tensor and its index.","F32","NW, NC, NWC, HWC, CHW, NHWC, NCHW"
     "AverageBlur","Applies an average filter.","U8, U16, S16, S32, F32", "NHWC, HWC"
     "BilateralFilter", "Applies a bilateral filter.", "U8", "NHWC, HWC"
     "BndBox","Draws bounding boxes on the images in a tensor.","U8","NHWC, HWC"
@@ -31,5 +32,6 @@ The rocCV is a collection of the following computer vision operators that are su
     "Resize","Resizes an input tensor with interpolation.","U8, S8, F32","NHWC, HWC"
     "Rotate","Rotates (and optionally shifts) an input tensor by given angle in degrees clockwise.","U8, S8, F32","NHWC, HWC"
     "Threshold","Clamps values in an image to a global threshold value.","U8","NHWC, HWC"
+    "TopK","Finds the K largest values along an axis of a tensor and their indices, with an optional score threshold.","F32","NW, NC, NWC, HWC, CHW, NHWC, NCHW"
     "WarpAffine","Performs an affine warp on an input tensor.","U8, S8, F32","NHWC, HWC"
     "WarpPerspective","Performs a perspective warp on an input image.","U8, F32","NHWC, HWC"
